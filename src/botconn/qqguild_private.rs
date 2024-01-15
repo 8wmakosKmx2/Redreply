@@ -304,7 +304,7 @@ async fn conv_event(bot_id:std::sync::Weak<std::sync::RwLock<String>>,self_id:&s
             "post_type":"notice",
             "platform":"qqguild_private",
             "notice_type":"group_increase",
-            "message_id":format!("evt:{event_id}"),
+            "message_id":event_id,
             "sub_type":sub_type,
             "groups_id":guild_id,
             "operator_id":operator_id,
@@ -333,7 +333,7 @@ async fn conv_event(bot_id:std::sync::Weak<std::sync::RwLock<String>>,self_id:&s
             "post_type":"notice",
             "platform":"qqguild_private",
             "notice_type":"group_decrease",
-            "message_id":format!("evt:{event_id}"),
+            "message_id":event_id,
             "sub_type":sub_type,
             "groups_id":guild_id,
             "operator_id":operator_id,
@@ -372,7 +372,8 @@ fn make_qq_text(text:&str) -> String {
 struct QQMsgNode{
     content:String,
     imgs:Vec<Vec<u8>>,
-    message_reference:Option<String>
+    message_reference:Option<String>,
+    markdown:Option<serde_json::Value>
 }
 
 // fn get_raw_msg_id() -> Result<serde_json::Value, Box<dyn std::error::Error + Send + Sync>> {
@@ -384,7 +385,8 @@ async fn cq_msg_to_qq(self_t:&QQGuildPrivateConnect,js_arr:&serde_json::Value) -
     let mut msg_node = QQMsgNode{
         content: "".to_string(),
         imgs: vec![],
-        message_reference:None
+        message_reference:None,
+        markdown: None,
     };
     let arr = js_arr.as_array().ok_or("js_arr not an err")?;
     // let mut out = String::new();
@@ -437,6 +439,17 @@ async fn cq_msg_to_qq(self_t:&QQGuildPrivateConnect,js_arr:&serde_json::Value) -
                 cq_add_log_w(&format!("消息ID`{reply_id}`失效")).unwrap();
             }
             //msg_node.content += &format!("<emoji:{}>", make_qq_text(face_id));
+        }else if tp == "markdown" {
+            let markdown_data = it.get("data").ok_or("data not found")?.get("data").ok_or("markdown data not found")?.as_str().ok_or("markdown data not a string")?;
+            if markdown_data.starts_with("base64://"){
+                let b64_str = markdown_data.split_at(9).1;
+                let markdown_buffer = base64::Engine::decode(&base64::engine::GeneralPurpose::new(
+                    &base64::alphabet::STANDARD,
+                    base64::engine::general_purpose::PAD), b64_str)?;
+                msg_node.markdown = Some(serde_json::json!({
+                    "content":String::from_utf8(markdown_buffer)?
+                }));
+            }
         }
     }
     Ok(msg_node)
@@ -454,29 +467,26 @@ fn str_msg_to_arr_safe(js:&serde_json::Value) -> Result<serde_json::Value, Box<d
 
 
 
-async fn send_group_msg(self_t:&QQGuildPrivateConnect,json:&serde_json::Value,passive_id_t:&str) -> Result<serde_json::Value, Box<dyn std::error::Error + Send + Sync>> {
+async fn send_group_msg(self_t:&QQGuildPrivateConnect,json:&serde_json::Value,passive_id:&str) -> Result<serde_json::Value, Box<dyn std::error::Error + Send + Sync>> {
 
     let params = read_json_obj_or_null(json, "params");  
     let group_id = read_json_str(&params, "group_id");
 
-    let mut is_event = false;
-    let passive_id;
-    if passive_id_t.starts_with("evt:") {
-        is_event = true;
-        passive_id = passive_id_t.get(4..).ok_or("passive_id is not evt:xxxx")?;
-    }else{
-        passive_id = passive_id_t;
-    }
+    let is_event;
 
     let mut to_reply_id:String = "".to_owned();
     if let Some((_tm,event)) = self_t.id_event_map.read().unwrap().get(passive_id) {
         let tp = read_json_str(event, "t");
         if tp == "GUILD_MEMBER_REMOVE" || tp == "GUILD_MEMBER_ADD"{
             to_reply_id = read_json_str(&event, "id");
+            is_event = true;
         }else{
             let d = read_json_obj_or_null(event, "d");
             to_reply_id = read_json_str(&d, "id");
+            is_event = false;
         }
+    }else {
+        is_event = false;
     }
 
     let message = params.get("message").ok_or("message is not exist")?;
@@ -516,6 +526,9 @@ async fn send_group_msg(self_t:&QQGuildPrivateConnect,json:&serde_json::Value,pa
             json_data.as_object_mut().unwrap().insert("message_reference".to_owned(), serde_json::json!({
                 "message_id":qq_msg_node.message_reference,
             }));
+        }
+        if qq_msg_node.markdown != None {
+            json_data.as_object_mut().unwrap().insert("markdown".to_owned(), qq_msg_node.markdown.unwrap());
         }
         // 处理日志
         {
