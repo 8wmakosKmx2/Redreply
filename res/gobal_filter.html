@@ -14,7 +14,7 @@
         padding: 0;
     }
     button,textarea,body,select,input{
-        background-color: #C7EDCC;
+        background-color: #E1EBE7;
         font-family: fusion-pixel-12px-monospaced-zh_hant, serif;
     }
    </style>
@@ -64,6 +64,23 @@
             }, 500)
 
 
+
+            quill = this.$refs.child.getQuill()
+
+            // 解决粘贴时缩进变少的问题
+            quill.root.addEventListener('paste', (evt) => {
+                evt.preventDefault();
+                const text = (evt.clipboardData || window.clipboardData).getData('text/plain');
+                const range = quill.getSelection(false); // 不自动修正
+                if (range) {
+                    if (range.length > 0) {
+                        quill.deleteText(range.index, range.length, 'user');
+                    }
+                    quill.insertText(range.index, text, 'user');
+                    quill.setSelection(range.index + text.length, 0, 'user');
+                }
+            }, true); 
+
             // 对复制进行hook，解决复制时多余的换行
             ele = document.getElementById("script_content")
             ele.oncopy = (e) => {
@@ -72,6 +89,17 @@
                 e.clipboardData.setData('text/plain', quill.getText(range.index, range.length));
                 e.preventDefault();
             }
+            
+			// 对剪切进行hook，解决剪切时多余的换行
+			ele.oncut = (e) => {
+                const quill = this.$refs.child.getQuill();
+                const range = quill.getSelection();
+                if (range && range.length > 0) {
+                    e.clipboardData.setData('text/plain', quill.getText(range.index, range.length));
+                    quill.deleteText(range.index, range.length);
+                }
+                e.preventDefault();
+            };
             
              // 处理中文输入
             ele.addEventListener('compositionstart',(e) =>{
@@ -84,7 +112,23 @@
                 this.last_change_time = (new Date()).valueOf()
             })
 
-            quill = this.$refs.child.getQuill()
+
+            quill.on('text-change', (delta, oldDelta, source) => {
+                if (source == 'user') {
+                    if(!this.composing){
+                        this.last_change_time = (new Date()).valueOf()
+                    }
+                }
+            });
+            quill.on('selection-change', (range, oldDelta, source) => {
+                if (source == 'user') {
+                    if(!this.composing){
+                        this.last_change_time = (new Date()).valueOf()
+                    }
+                }
+            });
+
+            
             quill.on('text-change', (delta, oldDelta, source) => {
                 if (source == 'user') {
                     if(!this.composing){
@@ -282,9 +326,19 @@
             },
         }
     })
+
     const globalOptions = {
         modules: {
-        toolbar: ""
+            toolbar: "",
+             keyboard: {
+                bindings: {
+                    'list autofill': {
+                        key: ' ',
+                        prefix: /^-$/,
+                        handler: () => true
+                    }
+                }
+            }
         },
         placeholder: '脚本内容',
         theme: 'snow'
