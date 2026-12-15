@@ -1,69 +1,43 @@
-<div align=center>
-	<h1> 红色问答 </h1>
-</div>
+# 红色问答
 
-<div align=center>
-	<a href="res/favicon.ico"><img src="res/favicon.ico" alt="favicon.ico" border="0" /></a>
-</div>
+A powerful custom question-and-answer system for chat.
 
-> 强大的聊天自定义问答系统
+## Overview
 
-## 背景
+红色问答 (Red Q&A) was inspired by 铃心自定义 (Lingxin Custom) and is meant to be a similar custom system.
 
-受铃心自定义的启发，制作一个类似的自定义系统。 <br />
+Platforms such as 酷Q and 先驱 have shut down, and Lingxin Custom, which ran on them, is no longer well maintained by its author. Open-source, cross-platform bot platforms have also become more popular. People wanted a fully open-source, cross-platform custom Q&A system, and 红色问答 was made for that.
 
-随着酷Q、先驱等机器人平台的停运，其上运行的铃心自定义也逐渐不再被其作者很好的维护。再加上各种跨平台的开源机器人平台的逐渐流行，一个 **全开源** 、**跨平台** 的自定义问答系统被期待着。<br />
+Main features:
 
-红色问答因此而出现。
+1. Open source, free, and with a fully transparent build process. 红色问答 does not belong to any one person.
+2. Supports programming in Chinese.
+3. Supports several chat platforms: QQ, Telegram, KOOK, email, miHoYo and more.
+4. Supports multiple accounts.
+5. Supports several operating systems: Linux, Windows, FreeBSD and Android.
+6. Supports distributed clusters. Based on MQTT 5.0, several 红色问答 instances can share adapters and plugins.
+7. Has a web UI. You can add, delete, view and edit scripts from a browser on a computer or phone. Writing plugins from bed on a phone is the project's main goal.
+8. Supports hot reload. After you add, delete, view or edit a script, click the save button and the change takes effect at once, with no restart.
 
-## 展示
+## Usage
 
-> 红色问答使用浏览器作为界面，并且开箱即用，您可以躺在床上用手机一只手愉快地编写插件。
+红色问答 uses the browser as its interface and works out of the box. You can write plugins comfortably with one hand on your phone, lying in bed.
 
 ![example1](https://github.com/user-attachments/assets/d11eafbe-70c6-4e37-b702-9ed135cefc8d)
 
-
 ![example2](https://github.com/user-attachments/assets/050046b3-5dd8-4255-bada-687e8f390fd2)
 
-## 主要特色
+Everything you need is in the [documentation](https://super1207.github.io/redreply).
 
-1. 开源、免费、构建过程完全透明，红色问答并不属于某一个人！
+There is also a chat group: 556515826.
 
-2. 支持中文编程。
+## License
 
-3. 支持多种聊天平台：QQ、telegram、KOOK、邮件、米哈游......
+红色问答 is released under the [GNU Affero General Public License](https://en.wikipedia.org/wiki/GNU_Affero_General_Public_License) (AGPL-3.0). See [LICENSE](LICENSE).
 
-4. 支持多账号。
+Please note:
 
-5. 支持多操作系统:Linux、Windows、FreeBSD、Android。
-
-6. 支持分布式集群:基于MQTT 5.0，可以让多个红色问答共享适配器和插件。
-
-7. 支持web ui可视化:在电脑或手机的浏览器里面增加、删除、查看、修改脚本。(注意，在床上躺着用手机写插件是红色问答的主线目标)
-
-8. 支持热重载：增加、删除、查看、修改脚本后无须重启红色问答，只需点击保存按钮即可立刻生效。
-
-
-## 文档
-
-> 你想要的，都在文档里面。
-
-[文档](https://super1207.github.io/redreply)
-
-
-## 开源说明
-
-[GNU Affero General Public License](https://en.wikipedia.org/wiki/GNU_Affero_General_Public_License)
-
-特别注意：
-
-1：分发、使用此软件或其代码请明确告知用户此软件的原始开源地址：https://github.com/super1207/redreply<br />
-
-2：使用修改后的软件提供服务，或传播修改后的软件，请保持相同开源协议开源并明确指出修改内容，不得隐藏软件已经被修改的事实。<br />
-
-3：此软件不做质量保证，若因此软件或其修改版本造成任何损失，概不负责。<br />
-
-4：请合法使用。
-
-5：有个交流群：556515826
-
+1. If you distribute or use this software or its code, you must tell users the original open-source address: https://github.com/super1207/redreply
+2. If you provide a service with a modified version of the software, or distribute a modified version, you must release it under the same licence and state clearly what was changed. You may not hide the fact that the software has been modified.
+3. The software comes with no quality guarantee. The authors are not responsible for any loss caused by this software or its modified versions.
+4. Use it lawfully.
